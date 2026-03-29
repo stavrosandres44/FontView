@@ -1,224 +1,368 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light" data-lang="es">
+<html lang="es" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>FontView</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FontView</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 </head>
 <body>
 
-  <header class="header" id="appHeader">
+<header class="header" id="appHeader">
     <div class="header-top">
-      <div class="logo">
-        <span class="mi">font_download</span>
-        <span>FontView</span>
-      </div>
-      <div class="header-actions">
-        <button class="btn-icon" id="uploadPopupBtn" style="display:none" title="Upload">
-          <span class="mi">upload_file</span>
-        </button>
-        <button class="btn-icon" id="settingsBtn" title="Settings">
-          <span class="mi">settings</span>
-        </button>
-        <button class="btn-icon" id="themeBtn" title="Theme">
-          <span class="mi" id="themeIcon">dark_mode</span>
-        </button>
-      </div>
+        <div class="logo"><span class="mi">font_download</span><span>FontView</span></div>
+        <div class="header-actions">
+            <button class="btn-icon" id="uploadPopupBtn" style="display:none"><span class="mi">upload_file</span></button>
+            <button class="btn-icon" id="settingsBtn"><span class="mi">settings</span></button>
+            <button class="btn-icon" id="themeBtn"><span class="mi" id="themeIcon">dark_mode</span></button>
+        </div>
     </div>
     <div class="toolbar" id="toolbar">
-      <div class="tg tg-search" id="searchBtn" title="Search (/)">
-        <span class="mi">search</span>
-        <span class="tg-search-lbl" data-i18n="searchPlaceholderShort">Buscar nombre, hex, categoría…</span>
-        <span class="tg-search-kbd">/</span>
-      </div>
-      <div class="tsep"></div>
-      <div class="tg tg-color">
-        <span class="mi">palette</span>
-        <input type="color" id="colorPicker" value="#000000">
-        <span class="clbl" id="colorLbl">#000000</span>
-      </div>
-      <div class="tsep"></div>
-      <div class="tg tg-size">
-        <span class="mi">format_size</span>
-        <input type="range" id="sizeSlider" min="18" max="120" value="36">
-        <span class="slbl" id="sizeLbl">36px</span>
-      </div>
-      <div class="tsep"></div>
-      <button class="sort-pill active" data-sort="default">
-        <span class="mi">category</span><span data-i18n="sortCategory">Categoría</span>
-      </button>
-      <button class="sort-pill" data-sort="az"><span class="mi">sort_by_alpha</span>A→Z</button>
-      <button class="sort-pill" data-sort="za"><span class="mi">sort_by_alpha</span>Z→A</button>
-      <button class="sort-pill" data-sort="unicode"><span class="mi">tag</span>Unicode ↑</button>
-      <button class="sort-pill" data-sort="unicode-desc"><span class="mi">tag</span>Unicode ↓</button>
+        <div class="tg tg-search" id="searchBtn"><span class="mi">search</span><span class="tg-search-lbl" data-i18n="searchPlaceholderShort">Buscar nombre, hex, categoría…</span><span class="tg-search-kbd">/</span></div>
+        <div class="tg tg-color"><span class="mi">palette</span><input type="color" id="colorPicker" value="#000000"><span class="clbl" id="colorLbl">#000000</span></div>
+        <div class="tg tg-size"><span class="mi">format_size</span><input type="range" id="sizeSlider" min="12" max="72" value="36"><span class="slbl" id="sizeLbl">36px</span></div>
+        <span class="tsep"></span>
+        <button class="sort-pill active" data-sort="default"><span class="mi">category</span><span data-i18n="sortCategory">Categoría</span></button>
+        <button class="sort-pill" data-sort="az"><span class="mi">sort_by_alpha</span>A→Z</button>
+        <button class="sort-pill" data-sort="za"><span class="mi">sort_by_alpha</span>Z→A</button>
+        <button class="sort-pill" data-sort="unicode"><span class="mi">tag</span>Unicode ↑</button>
+        <button class="sort-pill" data-sort="unicode-desc"><span class="mi">tag</span>Unicode ↓</button>
     </div>
-    <div class="header-snav" id="headerSnav"></div>
-  </header>
-
-  <main class="main">
-    <div class="upload-zone" id="uploadZone">
-      <div class="upload-content">
-        <div class="upload-icon"><span class="mi">upload_file</span></div>
-        <h2 data-i18n="uploadTitle">Arrastra tu archivo de fuente aquí</h2>
-        <p data-i18n="uploadSub">o haz clic para seleccionar</p>
-        <p class="upload-formats">.ttf .otf .woff .woff2</p>
-        <button class="btn-primary" id="selectBtn">
-          <span class="mi">folder_open</span><span data-i18n="selectFile">Seleccionar Archivo</span>
-        </button>
-      </div>
-      <input type="file" id="fileInput" accept=".ttf,.otf,.woff,.woff2" hidden>
+    <div class="header-snav-wrap" id="headerSnavWrap">
+        <div class="header-snav-fade-l" id="hsFadeL"></div>
+        <button class="header-snav-arrow header-snav-arrow-l" id="hsNavL"><span class="mi">chevron_left</span></button>
+        <div class="header-snav" id="headerSnav"></div>
+        <button class="header-snav-arrow header-snav-arrow-r" id="hsNavR"><span class="mi">chevron_right</span></button>
+        <div class="header-snav-fade-r" id="hsFadeR"></div>
     </div>
+</header>
 
-    <div class="content" id="content" style="display:none">
-      <div class="font-info-bar" id="fontInfoBar">
-        <div class="fi-left">
-          <div class="fi-badge"><span class="mi">font_download</span></div>
-          <div>
-            <div class="fi-name" id="fontName">Font</div>
-            <div class="fi-meta" id="fontMeta"></div>
-          </div>
-        </div>
-        <div class="fi-hint">
-          <span data-i18n="details">Detalles</span>
-          <span class="mi">chevron_right</span>
-        </div>
-      </div>
-      <div class="snav-wrap" id="snavWrap">
-        <div class="snav" id="snav"></div>
-      </div>
-      <div id="sections"></div>
-    </div>
-  </main>
-
-  <div class="upload-popup" id="uploadPopup" style="display:none">
+<div class="upload-popup" id="uploadPopup" style="display:none">
     <div class="upload-popup-inner">
-      <div class="upload-popup-drop" id="uploadPopupDrop">
-        <div class="upload-popup-icon"><span class="mi">upload_file</span></div>
-        <div class="upload-popup-text">
-          <div class="upload-popup-title" data-i18n="uploadTitle">Arrastra tu archivo de fuente aquí</div>
-          <div class="upload-popup-sub" data-i18n="uploadSub">o haz clic para seleccionar</div>
-          <div class="upload-popup-formats">.ttf .otf .woff .woff2</div>
+        <div class="upload-popup-drop" id="uploadPopupDrop">
+            <div class="upload-popup-icon"><span class="mi">upload_file</span></div>
+            <div>
+                <div class="upload-popup-title" data-i18n="uploadTitle">Arrastra tu archivo de fuente aquí</div>
+                <div class="upload-popup-sub" data-i18n="uploadSub">o haz clic para seleccionar</div>
+                <div class="upload-popup-formats">.ttf .otf .woff .woff2</div>
+            </div>
         </div>
-      </div>
-      <button class="btn-primary upload-popup-btn" id="uploadPopupSelect">
-        <span class="mi">folder_open</span><span data-i18n="selectFile">Seleccionar Archivo</span>
-      </button>
+        <button class="btn-primary upload-popup-btn" id="uploadPopupSelect"><span class="mi">folder_open</span><span data-i18n="selectFile">Seleccionar Archivo</span></button>
     </div>
-  </div>
+</div>
 
-  <div class="load-ov" id="loadOv" style="display:none">
-    <div class="spinner"></div>
-    <p data-i18n="analyzing">Analizando Fuente</p>
-  </div>
-
-  <div class="search-ov" id="searchOv" style="display:none">
-    <div class="search-box">
-      <div class="search-head">
-        <span class="mi">search</span>
-        <input id="searchIn" data-i18n-placeholder="searchPlaceholder" placeholder="Buscar por nombre, hex, código o categoría…" autocomplete="off">
-        <button class="search-esc" id="searchEsc">ESC</button>
-      </div>
-      <div class="search-hints">
-        <span class="search-hint-tag">nombre: A</span>
-        <span class="search-hint-tag">hex: 0041</span>
-        <span class="search-hint-tag">código: U+0041</span>
-        <span class="search-hint-tag" data-i18n="searchHintCat">categoría: Mayúsculas</span>
-      </div>
-      <div class="search-results" id="searchRes">
-        <div class="search-empty"><span class="mi">font_download</span><p data-i18n="searchEmpty">Escribe para buscar</p></div>
-      </div>
-      <div class="search-foot">
-        <span><kbd>↑↓</kbd> Nav</span>
-        <span><kbd>Enter</kbd> <span data-i18n="copy">Copiar</span></span>
-        <span><kbd>Esc</kbd> <span data-i18n="close">Cerrar</span></span>
-      </div>
+<main class="main">
+    <div class="upload-zone" id="uploadZone">
+        <div class="upload-content">
+            <div class="upload-icon"><span class="mi">upload_file</span></div>
+            <h2 data-i18n="uploadTitle">Arrastra tu archivo de fuente aquí</h2>
+            <p data-i18n="uploadSub">o haz clic para seleccionar</p>
+            <p class="upload-formats">.ttf .otf .woff .woff2</p>
+            <button class="btn-primary" id="selectBtn"><span class="mi">folder_open</span><span data-i18n="selectFile">Seleccionar Archivo</span></button>
+        </div>
     </div>
-  </div>
 
-  <div class="modal-ov" id="detailOv" style="display:none">
+    <div id="content" style="display:none">
+        <div class="text-preview-wrap">
+            <div class="tp-input-row">
+                <span class="mi tp-icon">edit</span>
+                <input type="text" class="tp-input" id="tpInput" data-i18n-placeholder="tpPlaceholder" placeholder="Escribe texto…">
+                <button class="voice-btn" id="voiceBtn"><span class="mi">mic</span></button>
+            </div>
+            <div class="tp-display" id="tpDisplay" data-placeholder="Vista previa"></div>
+        </div>
+
+        <div class="font-info-bar" id="fontInfoBar">
+            <div class="fi-left">
+                <div class="fi-badge"><span class="mi">font_download</span></div>
+                <div>
+                    <div class="fi-name" id="fontName"></div>
+                    <div class="fi-meta" id="fontMeta"></div>
+                </div>
+            </div>
+            <div class="fi-hint"><span data-i18n="details">Detalles</span><span class="mi">chevron_right</span></div>
+        </div>
+
+        <div class="snav-wrap" id="snavWrap">
+            <div class="snav-fade-l" id="sFadeL"></div>
+            <button class="snav-arrow snav-arrow-l" id="sNavL"><span class="mi">chevron_left</span></button>
+            <div class="snav" id="snav"></div>
+            <button class="snav-arrow snav-arrow-r" id="sNavR"><span class="mi">chevron_right</span></button>
+            <div class="snav-fade-r" id="sFadeR"></div>
+        </div>
+
+        <div id="sections"></div>
+    </div>
+</main>
+
+<button class="go-up-btn" id="goUpBtn"><span class="mi">arrow_upward</span></button>
+
+<div class="bulk-bar" id="bulkBar" style="display:none">
+    <span class="bulk-count" id="bulkCount"><span>0</span> <span data-i18n="selected">seleccionados</span></span>
+    <button class="bulk-select-all" id="bulkSelectAll"><span class="mi" style="font-size:15px">select_all</span> <span data-i18n="selectAll">Seleccionar todo</span></button>
+    <div class="bulk-spacer"></div>
+    <select class="bulk-format" id="bulkFormat">
+        <option value="png">PNG</option>
+        <option value="svg">SVG</option>
+        <option value="bmp">BMP</option>
+    </select>
+    <button class="bulk-download" id="bulkDownload" disabled><span class="mi">download</span><span data-i18n="downloadZip">Descargar .zip</span></button>
+    <button class="bulk-cancel" id="bulkCancel"><span class="mi">close</span></button>
+</div>
+
+<!-- DOCKABLE PREVIEW SIDEBAR -->
+<div class="ps-overlay" id="psOverlay"></div>
+<div class="preview-sidebar" id="previewSidebar">
+    <div class="ps-resize" id="psResize"></div>
+    <span class="ps-width-indicator" id="psWidthInd"></span>
+    <div class="ps-head">
+        <h3 id="psTitle">Vista previa</h3>
+        <button class="ps-head-btn dock-btn" id="psDock" title="Dock panel"><span class="mi">dock_to_right</span></button>
+        <button class="ps-head-btn" id="psClose"><span class="mi">close</span></button>
+    </div>
+    <div class="ps-body" id="psBody"></div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-ov" id="detailOv" style="display:none">
     <div class="modal-box">
-      <div class="modal-head">
-        <h3 data-i18n="information">Información</h3>
-        <button class="modal-close" id="detailX"><span class="mi">close</span></button>
-      </div>
-      <div class="modal-body">
-        <div class="detail-row"><div class="dr-icon"><span class="mi">badge</span></div><div class="dr-content"><div class="dr-label" data-i18n="name">Nombre</div><div class="dr-value" id="dName"></div></div></div>
-        <div class="detail-row"><div class="dr-icon"><span class="mi">person</span></div><div class="dr-content"><div class="dr-label" data-i18n="creator">Creador</div><div class="dr-value" id="dCreator"></div></div></div>
-        <div class="detail-row"><div class="dr-icon"><span class="mi">calendar_today</span></div><div class="dr-content"><div class="dr-label" data-i18n="creationDate">Fecha de creación</div><div class="dr-value" id="dDate"></div></div></div>
-        <div class="detail-row"><div class="dr-icon"><span class="mi">verified</span></div><div class="dr-content"><div class="dr-label" data-i18n="license">Disponibilidad de uso</div><div class="dr-value" id="dLicense"></div></div></div>
-        <div class="detail-preview" id="dPreview">AaBbCc 123</div>
-      </div>
+        <div class="modal-head">
+            <h3 data-i18n="information">Información</h3>
+            <button class="modal-close" id="detailX"><span class="mi">close</span></button>
+        </div>
+        <div class="modal-body">
+            <div class="detail-row">
+                <div class="dr-icon"><span class="mi">badge</span></div>
+                <div class="dr-content">
+                    <div class="dr-label" data-i18n="name">Nombre</div>
+                    <div class="dr-value" id="dName"></div>
+                </div>
+            </div>
+            <div class="detail-row">
+                <div class="dr-icon"><span class="mi">person</span></div>
+                <div class="dr-content">
+                    <div class="dr-label" data-i18n="creator">Creador</div>
+                    <div class="dr-value" id="dCreator"></div>
+                </div>
+            </div>
+            <div class="detail-row">
+                <div class="dr-icon"><span class="mi">calendar_today</span></div>
+                <div class="dr-content">
+                    <div class="dr-label" data-i18n="date">Fecha</div>
+                    <div class="dr-value" id="dDate"></div>
+                </div>
+            </div>
+            <div class="detail-row">
+                <div class="dr-icon"><span class="mi">verified</span></div>
+                <div class="dr-content">
+                    <div class="dr-label" data-i18n="license">Licencia</div>
+                    <div class="dr-value" id="dLicense"></div>
+                </div>
+            </div>
+            <div class="detail-preview" id="dPreview"></div>
+        </div>
     </div>
-  </div>
+</div>
 
-  <div class="modal-ov" id="settingsOv" style="display:none">
+<!-- SEARCH MODAL -->
+<div class="search-ov" id="searchOv" style="display:none">
+    <div class="search-box">
+        <div class="search-head">
+            <span class="mi">search</span>
+            <input type="text" id="searchIn" data-i18n-placeholder="searchPlaceholder" placeholder="Buscar…">
+            <button class="voice-btn" id="searchVoiceBtn"><span class="mi">mic</span></button>
+            <button class="search-esc" id="searchEsc">ESC</button>
+        </div>
+        <div class="search-hints">
+            <span class="search-hint-tag" data-i18n="searchHintCat">categoría: Mayúsculas</span>
+        </div>
+        <div class="search-results" id="searchRes"></div>
+        <div class="search-foot">
+            <span><kbd>↑↓</kbd></span>
+            <span><kbd>Enter</kbd></span>
+            <span><kbd>ESC</kbd></span>
+        </div>
+    </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-ov" id="settingsOv" style="display:none">
     <div class="settings-box">
-      <div class="settings-header">
-        <h3 data-i18n="settings">Configuración</h3>
-        <button class="modal-close" id="settingsX"><span class="mi">close</span></button>
-      </div>
-      <div class="settings-body">
-        <div class="settings-sidebar">
-          <button class="settings-tab active" data-tab="theme"><span class="mi">palette</span><span>Theme</span></button>
-          <button class="settings-tab" data-tab="cache"><span class="mi">cached</span><span>Cache</span></button>
-          <button class="settings-tab" data-tab="preferences"><span class="mi">tune</span><span data-i18n="preferences">Preferencias</span></button>
-          <button class="settings-tab" data-tab="language"><span class="mi">translate</span><span data-i18n="language">Idioma</span></button>
+        <div class="settings-header">
+            <h3 data-i18n="settings">Configuración</h3>
+            <button class="modal-close" id="settingsX"><span class="mi">close</span></button>
         </div>
-        <div class="settings-content">
-          <div class="settings-panel active" data-panel="theme">
-            <div class="sp-title">Theme</div>
-            <div class="sp-desc" data-i18n="themeDesc">Selecciona la apariencia de la interfaz</div>
-            <div class="theme-cards">
-              <button class="theme-card active" data-theme-val="light">
-                <div class="tc-preview tc-light"><div class="tc-bar"></div><div class="tc-lines"><div class="tc-line"></div><div class="tc-line short"></div></div><div class="tc-grid"><div class="tc-cell"></div><div class="tc-cell"></div><div class="tc-cell"></div><div class="tc-cell"></div></div></div>
-                <div class="tc-label"><span class="mi">light_mode</span><span>Light Mode</span></div>
-              </button>
-              <button class="theme-card" data-theme-val="dark">
-                <div class="tc-preview tc-dark"><div class="tc-bar"></div><div class="tc-lines"><div class="tc-line"></div><div class="tc-line short"></div></div><div class="tc-grid"><div class="tc-cell"></div><div class="tc-cell"></div><div class="tc-cell"></div><div class="tc-cell"></div></div></div>
-                <div class="tc-label"><span class="mi">dark_mode</span><span>Dark Mode</span></div>
-              </button>
+        <div class="settings-body">
+            <div class="settings-sidebar">
+                <button class="settings-tab active" data-tab="preferences"><span class="mi">tune</span><span data-i18n="preferences">Preferencias</span></button>
+                <button class="settings-tab" data-tab="appearance"><span class="mi">palette</span><span data-i18n="themeDesc">Apariencia</span></button>
+                <button class="settings-tab" data-tab="language"><span class="mi">translate</span><span data-i18n="language">Idioma</span></button>
+                <button class="settings-tab" data-tab="cache"><span class="mi">cached</span><span data-i18n="cacheDesc">Datos</span></button>
+                <button class="settings-tab" data-tab="about"><span class="mi">info</span><span data-i18n="about">Acerca de</span></button>
             </div>
-          </div>
-          <div class="settings-panel" data-panel="cache">
-            <div class="sp-title">Cache</div>
-            <div class="sp-desc" data-i18n="cacheDesc">Gestiona los datos almacenados</div>
-            <div class="sp-group">
-              <div class="sp-row"><div class="sp-row-info"><div class="sp-row-icon"><span class="mi">delete_sweep</span></div><div><div class="sp-row-title">Clear Cache</div><div class="sp-row-sub" data-i18n="clearCacheSub">Elimina las preferencias</div></div></div><button class="sp-btn sp-btn-danger" id="clearCacheBtn" data-i18n="clearBtn">Limpiar</button></div>
-              <div class="sp-divider"></div>
-              <div class="sp-row"><div class="sp-row-info"><div class="sp-row-icon"><span class="mi">download_for_offline</span></div><div><div class="sp-row-title">Preload Fonts</div><div class="sp-row-sub" data-i18n="preloadSub">Precarga recursos</div></div></div><label class="sp-toggle"><input type="checkbox" id="preloadToggle"><span class="sp-toggle-slider"></span></label></div>
-            </div>
-          </div>
-          <div class="settings-panel" data-panel="preferences">
-            <div class="sp-title" data-i18n="preferences">Preferencias</div>
-            <div class="sp-desc" data-i18n="prefDesc">Personaliza el comportamiento</div>
-            <div class="sp-group">
-              <div class="sp-row sp-row-col"><div class="sp-row-info"><div class="sp-row-icon"><span class="mi">sort</span></div><div><div class="sp-row-title" data-i18n="sortOrder">Orden</div><div class="sp-row-sub" data-i18n="sortOrderSub">Orden predeterminado</div></div></div><div class="sp-select-wrap"><select class="sp-select" id="prefSort"><option value="default" data-i18n="sortCategory">Categoría</option><option value="az">A → Z</option><option value="za">Z → A</option><option value="unicode">Unicode ↑</option><option value="unicode-desc">Unicode ↓</option></select><span class="mi sp-select-arrow">expand_more</span></div></div>
-              <div class="sp-divider"></div>
-              <div class="sp-row"><div class="sp-row-info"><div class="sp-row-icon"><span class="mi">palette</span></div><div><div class="sp-row-title" data-i18n="defaultColor">Color</div><div class="sp-row-sub" data-i18n="defaultColorSub">Color predeterminado</div></div></div><div class="sp-color-wrap"><input type="color" id="prefColor" value="#000000" class="sp-color-input"><span class="sp-color-label" id="prefColorLbl">#000000</span></div></div>
-              <div class="sp-divider"></div>
-              <div class="sp-row"><div class="sp-row-info"><div class="sp-row-icon"><span class="mi">format_size</span></div><div><div class="sp-row-title" data-i18n="defaultSize">Tamaño</div><div class="sp-row-sub" data-i18n="defaultSizeSub">Tamaño predeterminado</div></div></div><div class="sp-size-wrap"><input type="range" id="prefSize" min="18" max="120" value="36" class="sp-size-input"><span class="sp-size-label" id="prefSizeLbl">36px</span></div></div>
-            </div>
-          </div>
-          <div class="settings-panel" data-panel="language">
-            <div class="sp-title" data-i18n="language">Idioma</div>
-            <div class="sp-desc" data-i18n="langDesc">Selecciona el idioma</div>
-            <div class="lang-cards">
-              <button class="lang-card active" data-lang-val="es"><span class="lang-flag">🇪🇸</span><span class="lang-name">Español</span></button>
-              <button class="lang-card" data-lang-val="en"><span class="lang-flag">🇺🇸</span><span class="lang-name">English</span></button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+            <div class="settings-content">
+                <!-- Preferences Panel -->
+                <div class="settings-panel active" data-panel="preferences">
+                    <div class="sp-title" data-i18n="preferences">Preferencias</div>
+                    <div class="sp-desc" data-i18n="prefDesc">Personaliza</div>
+                    <div class="sp-group">
+                        <div class="sp-row">
+                            <div class="sp-row-info">
+                                <div class="sp-row-icon"><span class="mi">sort</span></div>
+                                <div><div class="sp-row-title" data-i18n="sortOrder">Orden</div></div>
+                            </div>
+                            <div class="sp-select-wrap">
+                                <select class="sp-select" id="prefSort">
+                                    <option value="default">Categoría</option>
+                                    <option value="az">A→Z</option>
+                                    <option value="za">Z→A</option>
+                                    <option value="unicode">Unicode ↑</option>
+                                    <option value="unicode-desc">Unicode ↓</option>
+                                </select>
+                                <span class="mi sp-select-arrow">expand_more</span>
+                            </div>
+                        </div>
+                        <div class="sp-divider"></div>
+                        <div class="sp-row">
+                            <div class="sp-row-info">
+                                <div class="sp-row-icon"><span class="mi">palette</span></div>
+                                <div><div class="sp-row-title" data-i18n="defaultColor">Color</div></div>
+                            </div>
+                            <div class="sp-color-wrap">
+                                <input type="color" class="sp-color-input" id="prefColor" value="#000000">
+                                <span class="sp-color-label" id="prefColorLbl">#000000</span>
+                            </div>
+                        </div>
+                        <div class="sp-divider"></div>
+                        <div class="sp-row">
+                            <div class="sp-row-info">
+                                <div class="sp-row-icon"><span class="mi">format_size</span></div>
+                                <div><div class="sp-row-title">Size</div></div>
+                            </div>
+                            <div class="sp-size-wrap">
+                                <input type="range" class="sp-size-input" id="prefSize" min="12" max="72" value="36">
+                                <span class="sp-size-label" id="prefSizeLbl">36px</span>
+                            </div>
+                        </div>
+                        <div class="sp-divider"></div>
+                        <div class="sp-row">
+                            <div class="sp-row-info">
+                                <div class="sp-row-icon"><span class="mi">speed</span></div>
+                                <div>
+                                    <div class="sp-row-title">Preload</div>
+                                    <div class="sp-row-sub" data-i18n="preloadSub">Precarga recursos</div>
+                                </div>
+                            </div>
+                            <label class="sp-toggle">
+                                <input type="checkbox" id="preloadToggle">
+                                <span class="sp-toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
 
-  <div class="toast-c" id="toastC"></div>
-  <script src="app.js"></script>
+                <!-- Appearance Panel -->
+                <div class="settings-panel" data-panel="appearance">
+                    <div class="sp-title" data-i18n="themeDesc">Apariencia</div>
+                    <div class="sp-desc">Apariencia</div>
+                    <div class="theme-cards">
+                        <div class="theme-card" data-theme-val="light">
+                            <div class="tc-preview tc-light">
+                                <div class="tc-bar"></div>
+                                <div class="tc-lines"><div class="tc-line"></div><div class="tc-line short"></div></div>
+                                <div class="tc-grid"><div class="tc-cell"></div><div class="tc-cell"></div><div class="tc-cell"></div><div class="tc-cell"></div></div>
+                            </div>
+                            <div class="tc-label"><span class="mi">light_mode</span> Light</div>
+                        </div>
+                        <div class="theme-card" data-theme-val="dark">
+                            <div class="tc-preview tc-dark">
+                                <div class="tc-bar"></div>
+                                <div class="tc-lines"><div class="tc-line"></div><div class="tc-line short"></div></div>
+                                <div class="tc-grid"><div class="tc-cell"></div><div class="tc-cell"></div><div class="tc-cell"></div><div class="tc-cell"></div></div>
+                            </div>
+                            <div class="tc-label"><span class="mi">dark_mode</span> Dark</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Language Panel -->
+                <div class="settings-panel" data-panel="language">
+                    <div class="sp-title" data-i18n="language">Idioma</div>
+                    <div class="sp-desc">Idioma</div>
+                    <div class="lang-cards">
+                        <div class="lang-card" data-lang-val="es">
+                            <span class="lang-flag">🇪🇸</span>
+                            <span class="lang-name">Español</span>
+                        </div>
+                        <div class="lang-card" data-lang-val="en">
+                            <span class="lang-flag">🇺🇸</span>
+                            <span class="lang-name">English</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cache Panel -->
+                <div class="settings-panel" data-panel="cache">
+                    <div class="sp-title" data-i18n="cacheDesc">Datos</div>
+                    <div class="sp-desc" data-i18n="clearCacheSub">Elimina</div>
+                    <div class="sp-group">
+                        <div class="sp-row">
+                            <div class="sp-row-info">
+                                <div class="sp-row-icon"><span class="mi">delete</span></div>
+                                <div><div class="sp-row-title" data-i18n="clearBtn">Limpiar</div></div>
+                            </div>
+                            <button class="sp-btn sp-btn-danger" id="clearCacheBtn" data-i18n="clearBtn">Limpiar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- About Panel -->
+                <div class="settings-panel" data-panel="about">
+                    <div class="sp-title" data-i18n="aboutApp">Visor</div>
+                    <div class="sp-desc" data-i18n="aboutBody">FontView.</div>
+                    <div class="sp-group">
+                        <div class="sp-row">
+                            <div class="sp-row-info">
+                                <div class="sp-row-icon"><span class="mi">person</span></div>
+                                <div>
+                                    <div class="sp-row-title" data-i18n="createdBy">Creado por</div>
+                                    <div class="sp-row-sub">FontView</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sp-divider"></div>
+                        <div class="sp-row">
+                            <div class="sp-row-info">
+                                <div class="sp-row-icon"><span class="mi">gavel</span></div>
+                                <div>
+                                    <div class="sp-row-title" data-i18n="licenseLbl">Licencia</div>
+                                    <div class="sp-row-sub">MIT</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div class="load-ov" id="loadOv" style="display:none">
+    <div class="spinner"></div>
+    <p data-i18n="analyzing">Analizando</p>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-c" id="toastC"></div>
+
+<!-- FILE INPUT -->
+<input type="file" id="fileInput" accept=".ttf,.otf,.woff,.woff2" style="display:none">
+
+<script src="app.js"></script>
 </body>
 </html>
